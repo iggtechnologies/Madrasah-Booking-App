@@ -194,7 +194,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                     deleteIcon: const Icon(Icons.close, size: 16),
                     onDeleted: () {
-                      final next = ss.where((x) => x != s).map((x) => x.toJson()).toList();
+                      final next = ss.where((x) => x != s).map((x) => {'start': x.start, 'end': x.end}).toList();
                       _save(() => widget.state.api.updateConfig(slots: next), 'Saved');
                     },
                   );
@@ -242,7 +242,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 if (ss.any((s) => overlap(mins(a), mins(b), mins(s.start), mins(s.end)))) {
                   return _toast('That overlaps an existing slot.');
                 }
-                final next = [...ss.map((x) => x.toJson()), {'start': a, 'end': b}];
+                final next = [...ss.map((x) => {'start': x.start, 'end': x.end}), {'start': a, 'end': b}];
                 await _save(() => widget.state.api.updateConfig(slots: next), 'Saved');
                 setState(() {
                   _slotStart = null;
@@ -732,7 +732,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       widget.state.roomName,
                       widget.state.nameOf,
                     );
-                    await SharePlus.instance.share(ShareParams(text: csv, subject: 'room-bookings-${todayStr()}.csv'));
+                    await Share.share(csv, subject: 'room-bookings-${todayStr()}.csv');
                   },
                   icon: const Icon(Icons.download, size: 16),
                   label: const Text('Export all bookings (CSV)'),
