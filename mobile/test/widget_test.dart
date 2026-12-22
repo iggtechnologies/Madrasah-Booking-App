@@ -1,30 +1,21 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:madrasah_room_booking/main.dart';
+import 'package:madrasah_room_booking/utils/csv_utils.dart';
+import 'package:madrasah_room_booking/utils/date_time_utils.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('date and time formatting & overlap helpers', () {
+    expect(fmtT('09:00'), '9:00 AM');
+    expect(fmtT('17:30'), '5:30 PM');
+    expect(overlap(540, 600, 570, 630), isTrue);
+    expect(overlap(540, 600, 600, 660), isFalse);
+    expect(parseCsvDate('04/01/2027'), '2027-01-04');
+    expect(parseCsvTime('2:30 PM'), '14:30');
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('MadrasahBookingApp renders without errors', (WidgetTester tester) async {
+    await tester.pumpWidget(const MadrasahBookingApp());
     await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Madrasah Hamidiyah Meeting Room Booking App'), findsOneWidget);
   });
 }
