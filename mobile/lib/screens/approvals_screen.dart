@@ -34,7 +34,7 @@ class ApprovalsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!state.isAdmin && !state.isHead) {
+    if (!state.isAdmin && !state.isHead && !state.isMoizGhadiali) {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(20),
