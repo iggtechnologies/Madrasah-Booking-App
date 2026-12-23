@@ -20,12 +20,11 @@ class ApiService {
   ApiService({String? baseUrl, this.token})
       : baseUrl = baseUrl ?? defaultBaseUrl();
 
+  static const String productionUrl =
+      'https://meeting-room-booking-app-for-saifee.onrender.com';
+
   static String defaultBaseUrl() {
-    if (kIsWeb) return 'http://localhost:4000';
-    try {
-      if (Platform.isAndroid) return 'http://10.0.2.2:4000';
-    } catch (_) {}
-    return 'http://localhost:4000';
+    return productionUrl;
   }
 
   Map<String, String> _headers() => {
@@ -42,20 +41,20 @@ class ApiService {
     late http.Response res;
     switch (method) {
       case 'GET':
-        res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+        res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 30));
         break;
       case 'POST':
         res = await http
             .post(uri, headers: _headers(), body: jsonEncode(body ?? {}))
-            .timeout(const Duration(seconds: 12));
+            .timeout(const Duration(seconds: 30));
         break;
       case 'PATCH':
         res = await http
             .patch(uri, headers: _headers(), body: jsonEncode(body ?? {}))
-            .timeout(const Duration(seconds: 12));
+            .timeout(const Duration(seconds: 30));
         break;
       case 'DELETE':
-        res = await http.delete(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+        res = await http.delete(uri, headers: _headers()).timeout(const Duration(seconds: 30));
         break;
       default:
         throw ApiException(500, 'Unsupported HTTP method $method');
