@@ -173,6 +173,8 @@ class ApiService {
     String? date,
     int? dow,
     required String room,
+    String? start,
+    String? end,
     required String reason,
   }) async =>
       await _req('POST', '/api/blocks', body: {
@@ -180,6 +182,8 @@ class ApiService {
         if (date != null) 'date': date,
         if (dow != null) 'dow': dow,
         'room': room,
+        if (start != null) 'start': start,
+        if (end != null) 'end': end,
         'reason': reason,
       });
 
