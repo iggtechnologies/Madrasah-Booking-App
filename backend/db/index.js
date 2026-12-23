@@ -41,6 +41,8 @@ async function initDb() {
     try {
       const needsSsl =
         conn.includes('render.com') ||
+        conn.includes('supabase.co') ||
+        conn.includes('supabase.com') ||
         conn.includes('sslmode=require') ||
         process.env.PGSSL === 'true';
       pool = new Pool({
