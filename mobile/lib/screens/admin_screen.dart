@@ -732,7 +732,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       widget.state.roomName,
                       widget.state.nameOf,
                     );
-                    await Share.share(csv, subject: 'room-bookings-${todayStr()}.csv');
+                    await SharePlus.instance.share(ShareParams(text: csv, subject: 'room-bookings-${todayStr()}.csv'));
                   },
                   icon: const Icon(Icons.download, size: 16),
                   label: const Text('Export all bookings (CSV)'),
