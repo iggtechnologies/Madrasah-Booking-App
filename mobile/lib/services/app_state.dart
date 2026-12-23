@@ -40,29 +40,34 @@ class AppState extends ChangeNotifier {
   String get cutoffDate => addDays(todayStr(), -90);
 
   Future<void> init() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedUrl = prefs.getString(_urlKey);
-    if (savedUrl != null && savedUrl.isNotEmpty) {
-      api.baseUrl = savedUrl;
-    }
-    final savedToken = prefs.getString(_tokenKey);
-    if (savedToken != null && savedToken.isNotEmpty) {
-      api.token = savedToken;
-      try {
-        final me = await api.me();
-        myIts = me['its']?.toString();
-        myName = me['name']?.toString() ?? '';
-        myDept = me['dept']?.toString() ?? '';
-        myRole = me['role']?.toString() ?? 'coordinator';
-        await refreshState();
-        _startPolling();
-      } catch (_) {
-        api.token = null;
-        await prefs.remove(_tokenKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedUrl = prefs.getString(_urlKey);
+      if (savedUrl != null && savedUrl.isNotEmpty) {
+        api.baseUrl = savedUrl;
       }
+      final savedToken = prefs.getString(_tokenKey);
+      if (savedToken != null && savedToken.isNotEmpty) {
+        api.token = savedToken;
+        try {
+          final me = await api.me();
+          myIts = me['its']?.toString();
+          myName = me['name']?.toString() ?? '';
+          myDept = me['dept']?.toString() ?? '';
+          myRole = me['role']?.toString() ?? 'coordinator';
+          await refreshState();
+          _startPolling();
+        } catch (_) {
+          api.token = null;
+          await prefs.remove(_tokenKey);
+        }
+      }
+    } catch (_) {
+      // Ensure app still opens even if SharedPreferences fails
+    } finally {
+      initialized = true;
+      notifyListeners();
     }
-    initialized = true;
-    notifyListeners();
   }
 
   Future<void> setServerUrl(String url) async {
