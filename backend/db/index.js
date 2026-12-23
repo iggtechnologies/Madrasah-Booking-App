@@ -51,6 +51,8 @@ async function initDb() {
       });
       const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
       await pool.query(schemaSql);
+      await pool.query('ALTER TABLE blocks ADD COLUMN IF NOT EXISTS start_time CHAR(5)');
+      await pool.query('ALTER TABLE blocks ADD COLUMN IF NOT EXISTS end_time CHAR(5)');
       usePg = true;
       await seedPg();
       console.log('Connected to PostgreSQL database.');
@@ -195,6 +197,8 @@ async function readStatePg(clientOrPool = pool) {
       date: b.date,
       dow: b.dow,
       room: b.room,
+      start: b.start_time || null,
+      end: b.end_time || null,
       reason: b.reason,
       by: b.by_its,
       at: Number(b.at_ts),
