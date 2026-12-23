@@ -17,7 +17,7 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
-    if (project.name != "app") {
+    if (project.name == "file_picker") {
         tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
             compilerOptions {
                 jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
