@@ -310,13 +310,22 @@ class AppState extends ChangeNotifier {
     return hit.isNotEmpty ? hit.first : null;
   }
 
+  bool get isMoizGhadiali =>
+      myName.trim().toLowerCase() == 'moiz ghadiali' || myIts == '20270202';
+
+  bool get moizExists => roster.any(
+        (r) => r.name.trim().toLowerCase() == 'moiz ghadiali' || r.id == '20270202',
+      );
+
   bool canAdminAct(BookingEntry e) =>
       e.kind == 'booking' && e.status == 'pending_admin' && isAdmin;
 
   bool canHeadAct(BookingEntry e) =>
       e.kind == 'booking' &&
       e.status == 'pending_head' &&
-      ((isHead && myDept == e.dept) || (isAdmin && headsOf(e.dept).isEmpty));
+      (moizExists
+          ? isMoizGhadiali
+          : ((isHead && myDept == e.dept) || (isAdmin && headsOf(e.dept).isEmpty)));
 
   bool canAct(BookingEntry e) => canAdminAct(e) || canHeadAct(e);
 
