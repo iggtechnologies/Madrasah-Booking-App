@@ -262,7 +262,9 @@ class _DetailDialogState extends State<_DetailDialog> {
                       child: Text(
                         it.status == 'pending_admin'
                             ? 'Approve as admin'
-                            : 'Approve as department head',
+                            : (widget.state.moizExists
+                                ? 'Approve (2nd factor · Moiz Ghadiali)'
+                                : 'Approve as department head'),
                       ),
                     ),
                   ],
@@ -385,11 +387,15 @@ class _DetailDialogState extends State<_DetailDialog> {
           step(
             '3',
             it.headBy != null ? 'done' : (it.status == 'pending_head' ? 'now' : ''),
-            'Department head approval${it.dept.isNotEmpty ? ' (${it.dept})' : ''}',
+            widget.state.moizExists
+                ? 'Second approval (Moiz Ghadiali)'
+                : 'Department head approval${it.dept.isNotEmpty ? ' (${it.dept})' : ''}',
             it.headBy != null
                 ? '${widget.state.nameOf(it.headBy)} · ${fmtStamp(it.headAt)}${it.headNote?.isNotEmpty == true ? ' · ${it.headNote}' : ''}'
                 : (it.status == 'pending_head'
-                    ? 'Waiting for ${heads.isNotEmpty ? heads.map((r) => r.name).join(', ') : 'an admin, as this department has no head'}'
+                    ? (widget.state.moizExists
+                        ? 'Waiting for Moiz Ghadiali'
+                        : 'Waiting for ${heads.isNotEmpty ? heads.map((r) => r.name).join(', ') : 'an admin, as this department has no head'}')
                     : null),
           ),
         if (cancelled)
