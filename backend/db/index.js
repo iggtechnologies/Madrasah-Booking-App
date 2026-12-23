@@ -39,7 +39,14 @@ async function initDb() {
   const conn = process.env.DATABASE_URL;
   if (conn) {
     try {
-      pool = new Pool({ connectionString: conn });
+      const needsSsl =
+        conn.includes('render.com') ||
+        conn.includes('sslmode=require') ||
+        process.env.PGSSL === 'true';
+      pool = new Pool({
+        connectionString: conn,
+        ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      });
       const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
       await pool.query(schemaSql);
       usePg = true;
