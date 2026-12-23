@@ -187,40 +187,56 @@ class _FloorPlanPainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(roomPath);
 
-    // Exact 21-seat 50"x50" BMS layout inside Saulat Room only:
-    // 4 rows from bottom to top: 6, 6, 5, 4 seats, numbered 1..21
-    const rowCounts = [6, 6, 5, 4];
-    const maxCols = 6;
-    final padX = w * 0.08;
-    final topPad = h * 0.24;
+    // 11-thaal / seating-square layout inside Saulat Room matching the diagram:
+    // Top row: 1, 2, 3 | Middle row: 4, 5, 6, 7 | Bottom row: 8, 9, 10, 11
+    const rowCounts = [3, 4, 4];
+    const maxCols = 4;
+    final padX = w * 0.07;
+    final topPad = h * 0.22;
     final bottomPad = h * 0.06;
     final usableW = w - padX * 2;
     final usableH = h - topPad - bottomPad;
     final cellW = usableW / maxCols;
     final cellH = usableH / rowCounts.length;
-    final seatSize = math.min(cellW, cellH) * 0.72;
+    final squareSize = math.min(cellW, cellH) * 0.92;
+    final circleRadius = squareSize * 0.34;
+
+    final boxBorder = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = const Color(0xFF8C8C8C).withValues(alpha: 0.55);
+
+    final circleFill = Paint()
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xFFD6DBD8).withValues(alpha: 0.92);
+    final circleBorder = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = const Color(0xFF556B61);
 
     var seatNum = 1;
     for (var rIdx = 0; rIdx < rowCounts.length; rIdx++) {
       final cols = rowCounts[rIdx];
-      // rIdx 0 = bottom row, rIdx 3 = top row
-      final y = maxY - bottomPad - (rIdx + 0.5) * cellH - seatSize / 2;
+      // Top-to-bottom rows
+      final cy = minY + topPad + (rIdx + 0.5) * cellH;
       for (var c = 0; c < cols; c++) {
-        final x = minX + padX + c * cellW + (cellW - seatSize) / 2;
-        final rrect = RRect.fromRectAndRadius(
-          Rect.fromLTWH(x, y, seatSize, seatSize),
-          const Radius.circular(1.5),
+        final cx = minX + padX + (c + 0.5) * cellW;
+        // Outer seating square
+        canvas.drawRect(
+          Rect.fromCenter(center: Offset(cx, cy), width: squareSize, height: squareSize),
+          boxBorder,
         );
-        canvas.drawRRect(rrect, seatFill);
-        canvas.drawRRect(rrect, seatBorder);
+        // Inner numbered circle
+        canvas.drawCircle(Offset(cx, cy), circleRadius, circleFill);
+        canvas.drawCircle(Offset(cx, cy), circleRadius, circleBorder);
 
         final numPainter = TextPainter(
           text: TextSpan(
             text: '$seatNum',
             style: TextStyle(
-              fontSize: math.max(5.5, seatSize * 0.48),
+              fontSize: math.max(6.0, circleRadius * 1.05),
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF212121),
+              color: const Color(0xFF1F2D27),
             ),
           ),
           textAlign: TextAlign.center,
@@ -228,10 +244,7 @@ class _FloorPlanPainter extends CustomPainter {
         )..layout();
         numPainter.paint(
           canvas,
-          Offset(
-            x + (seatSize - numPainter.width) / 2,
-            y + (seatSize - numPainter.height) / 2,
-          ),
+          Offset(cx - numPainter.width / 2, cy - numPainter.height / 2),
         );
         seatNum++;
       }
