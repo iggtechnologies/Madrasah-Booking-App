@@ -444,7 +444,7 @@ class ScheduleScreen extends StatelessWidget {
     RoomModel r,
     List<BookingEntry> items,
   ) {
-    final blk = state.dayBlock(date, r.id);
+    final blk = state.dayBlock(date, r.id, a, b);
     if (blk != null) {
       return InkWell(
         borderRadius: BorderRadius.circular(8),
