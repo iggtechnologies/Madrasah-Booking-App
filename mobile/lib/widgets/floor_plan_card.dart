@@ -152,7 +152,9 @@ class _FloorPlanPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: maxX - minX + 20);
 
-      final offset = Offset(center.dx - tp.width / 2, center.dy - tp.height / 2);
+      final isSaulat = r.id == 'saulat-room' || r.name.toLowerCase().contains('saulat');
+      final labelY = isSaulat ? minY + (maxY - minY) * 0.03 : center.dy - tp.height / 2;
+      final offset = Offset(center.dx - tp.width / 2, labelY);
       haloPainter.paint(canvas, offset);
       tp.paint(canvas, offset);
     }
@@ -190,9 +192,10 @@ class _FloorPlanPainter extends CustomPainter {
     const rowCounts = [6, 6, 5, 4];
     const maxCols = 6;
     final padX = w * 0.08;
-    final padY = h * 0.10;
+    final topPad = h * 0.24;
+    final bottomPad = h * 0.06;
     final usableW = w - padX * 2;
-    final usableH = h - padY * 2;
+    final usableH = h - topPad - bottomPad;
     final cellW = usableW / maxCols;
     final cellH = usableH / rowCounts.length;
     final seatSize = math.min(cellW, cellH) * 0.72;
@@ -201,7 +204,7 @@ class _FloorPlanPainter extends CustomPainter {
     for (var rIdx = 0; rIdx < rowCounts.length; rIdx++) {
       final cols = rowCounts[rIdx];
       // rIdx 0 = bottom row, rIdx 3 = top row
-      final y = maxY - padY - (rIdx + 0.5) * cellH - seatSize / 2;
+      final y = maxY - bottomPad - (rIdx + 0.5) * cellH - seatSize / 2;
       for (var c = 0; c < cols; c++) {
         final x = minX + padX + c * cellW + (cellW - seatSize) / 2;
         final rrect = RRect.fromRectAndRadius(
