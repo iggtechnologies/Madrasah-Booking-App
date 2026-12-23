@@ -152,7 +152,7 @@ router.post('/entries', requireAuth, async (req, res) => {
           ? {
               id,
               kind: 'booking',
-              status: 'pending_admin',
+              status: isAdmin ? 'approved' : 'pending_admin',
               room: roomId,
               date,
               start,
@@ -163,6 +163,16 @@ router.post('/entries', requireAuth, async (req, res) => {
               title: '',
               people,
               dept,
+              ...(isAdmin
+                ? {
+                    adminBy: req.user.id,
+                    adminAt: now,
+                    adminNote: 'Auto-approved (Admin)',
+                    headBy: req.user.id,
+                    headAt: now,
+                    headNote: 'Auto-approved (Admin)',
+                  }
+                : {}),
             }
           : {
               id,
@@ -182,9 +192,29 @@ router.post('/entries', requireAuth, async (req, res) => {
 
       if (ctx.isPg) {
         await ctx.client.query(
-          `INSERT INTO entries (id, kind, status, room, date, start_time, end_time, by_its, at_ts, reason, title, people, dept)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-          [doc.id, doc.kind, doc.status, doc.room, doc.date, doc.start, doc.end, doc.by, doc.at, doc.reason, doc.title, doc.people, doc.dept]
+          `INSERT INTO entries (id, kind, status, room, date, start_time, end_time, by_its, at_ts, reason, title, people, dept, admin_by, admin_at, admin_note, head_by, head_at, head_note)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+          [
+            doc.id,
+            doc.kind,
+            doc.status,
+            doc.room,
+            doc.date,
+            doc.start,
+            doc.end,
+            doc.by,
+            doc.at,
+            doc.reason,
+            doc.title,
+            doc.people,
+            doc.dept,
+            doc.adminBy || null,
+            doc.adminAt || null,
+            doc.adminNote || null,
+            doc.headBy || null,
+            doc.headAt || null,
+            doc.headNote || null,
+          ]
         );
       } else {
         state.entries.push(doc);
@@ -212,11 +242,17 @@ router.patch('/entries/:id/decide', requireAuth, async (req, res) => {
       if (!e || e.kind !== 'booking') throw { status: 404, message: 'Booking not found.' };
 
       const isAdmin = req.user.role === 'admin';
+      const isMoiz = req.user.name.trim().toLowerCase() === 'moiz ghadiali' || req.user.id === '20270202';
+      const moizExists = state.roster.some(
+        (r) => r.name.trim().toLowerCase() === 'moiz ghadiali' || r.id === '20270202'
+      );
       const isHeadOfDept = req.user.role === 'head' && req.user.dept === e.dept;
       const deptHasHead = state.roster.some((r) => r.role === 'head' && r.dept === e.dept);
 
       const canAdminAct = e.status === 'pending_admin' && isAdmin;
-      const canHeadAct = e.status === 'pending_head' && (isHeadOfDept || (isAdmin && !deptHasHead));
+      const canHeadAct =
+        e.status === 'pending_head' &&
+        (moizExists ? isMoiz : isHeadOfDept || (isAdmin && !deptHasHead));
       if (!canAdminAct && !canHeadAct) {
         throw { status: 403, message: 'You cannot act on this request at its current stage.' };
       }
