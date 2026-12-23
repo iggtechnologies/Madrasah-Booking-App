@@ -185,7 +185,9 @@ class _BookingDialogState extends State<_BookingDialog> {
           SnackBar(
             content: Text(
               _kind == 'booking'
-                  ? 'Request sent. It now waits for the admin.'
+                  ? (widget.state.isAdmin
+                      ? 'Room booked (no approval required).'
+                      : 'Request sent. It now waits for the admin.')
                   : _kind == 'reserved'
                       ? 'Room reserved.'
                       : 'Slot blocked.',
@@ -241,7 +243,7 @@ class _BookingDialogState extends State<_BookingDialog> {
                   initialValue: _kind,
                   decoration: const InputDecoration(labelText: 'Type'),
                   items: const [
-                    DropdownMenuItem(value: 'booking', child: Text('Booking request (needs both approvals)')),
+                    DropdownMenuItem(value: 'booking', child: Text('Book room (admin, no approval)')),
                     DropdownMenuItem(value: 'reserved', child: Text('Reserve (admin, no approval)')),
                     DropdownMenuItem(value: 'blocked', child: Text('Block (admin, no approval)')),
                   ],
