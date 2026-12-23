@@ -34,20 +34,24 @@ const slug = (s) =>
     .replace(/^-|-$/g, '')
     .slice(0, 40) || 'room';
 
-function dayBlock(blocks, date, roomId) {
+function dayBlock(blocks, date, roomId, s, e) {
   const dow = dowOf(date);
   return (
     blocks.find(
       (b) =>
         (b.room === 'all' || b.room === roomId) &&
-        (b.mode === 'weekday' ? Number(b.dow) === dow : b.date === date)
+        (b.mode === 'weekday' ? Number(b.dow) === dow : b.date === date) &&
+        (!b.start || !b.end || (s !== undefined && e !== undefined && overlap(s, e, mins(b.start), mins(b.end))))
     ) || null
   );
 }
 
 function findConflict(state, room, date, s, e) {
-  const blk = dayBlock(state.blocks, date, room);
-  if (blk) return 'That day is blocked' + (blk.reason ? ': ' + blk.reason : '') + '.';
+  const blk = dayBlock(state.blocks, date, room, s, e);
+  if (blk) {
+    const timeInfo = blk.start && blk.end ? ` (${blk.start}–${blk.end})` : '';
+    return `That time is blocked${timeInfo}${blk.reason ? ': ' + blk.reason : ''}.`;
+  }
 
   const activeEntries = state.entries.filter(
     (x) => x.date === date && (x.kind === 'booking' ? ACTIVE.includes(x.status) : true)
@@ -435,6 +439,14 @@ router.post('/blocks', requireAuth, requireAdmin, async (req, res) => {
   const mode = req.body.mode === 'weekday' ? 'weekday' : 'date';
   const room = String(req.body.room || 'all');
   const reason = String(req.body.reason || '').trim().slice(0, 120);
+  const start = req.body.start ? String(req.body.start).trim().slice(0, 5) : null;
+  const end = req.body.end ? String(req.body.end).trim().slice(0, 5) : null;
+  if ((start && !end) || (!start && end)) {
+    return res.status(400).json({ error: 'Provide both start and end time, or leave both empty for all day.' });
+  }
+  if (start && end && mins(end) <= mins(start)) {
+    return res.status(400).json({ error: 'End time must be after start time.' });
+  }
   if (mode === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(String(req.body.date || ''))) {
     return res.status(400).json({ error: 'Choose the date to block.' });
   }
@@ -445,14 +457,16 @@ router.post('/blocks', requireAuth, requireAdmin, async (req, res) => {
       date: mode === 'date' ? req.body.date : null,
       dow: mode === 'weekday' ? Number(req.body.dow) : null,
       room,
+      start,
+      end,
       reason,
       by: req.user.id,
       at: Date.now(),
     };
     if (ctx.isPg) {
       await ctx.client.query(
-        'INSERT INTO blocks (id, mode, date, dow, room, reason, by_its, at_ts) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-        [doc.id, doc.mode, doc.date, doc.dow, doc.room, doc.reason, doc.by, doc.at]
+        'INSERT INTO blocks (id, mode, date, dow, room, start_time, end_time, reason, by_its, at_ts) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+        [doc.id, doc.mode, doc.date, doc.dow, doc.room, doc.start, doc.end, doc.reason, doc.by, doc.at]
       );
     } else {
       state.blocks.push(doc);
