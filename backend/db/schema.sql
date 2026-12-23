@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS blocks (
   date CHAR(10),
   dow INTEGER,
   room TEXT NOT NULL DEFAULT 'all',
+  start_time CHAR(5),
+  end_time CHAR(5),
   reason TEXT NOT NULL DEFAULT '',
   by_its CHAR(8) NOT NULL,
   at_ts BIGINT NOT NULL
