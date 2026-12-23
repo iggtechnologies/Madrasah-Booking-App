@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Madrasah Hamidiyah Meeting Room Booking App
 
 A full-stack **Flutter** mobile application (Android & iOS) and **Node.js + Express + PostgreSQL** backend for managing meeting room bookings at **Madrasah Hamidiyah**, designed in the Madrasah's mahogany-and-gold theme.
@@ -125,3 +126,23 @@ BookingAppSaifee/
 - QR check-in
 - Offline mode caching
 - Multi-floor support
+=======
+# madrasah_room_booking
+
+A new Flutter project.
+
+## Getting Started
+
+This project is a starting point for a Flutter application.
+
+A few resources to get you started if this is your first Flutter project:
+
+- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
+- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
+"# Madrasah-Booking-App" 
+>>>>>>> 4959ef84a60198d56cc21d8a2a77d652059e335e
