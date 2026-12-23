@@ -283,12 +283,19 @@ class AppState extends ChangeNotifier {
     return [...active, ...csvItems(date)];
   }
 
-  DayBlock? dayBlock(String date, String roomId) {
+  DayBlock? dayBlock(String date, String roomId, [int? s, int? e]) {
     final dow = jsDow(pd(date));
     for (final b in blocks) {
       if (b.room == 'all' || b.room == roomId) {
         if (b.mode == 'weekday' ? b.dow == dow : b.date == date) {
-          return b;
+          final hasRange = b.start != null &&
+              b.start!.isNotEmpty &&
+              b.end != null &&
+              b.end!.isNotEmpty;
+          if (!hasRange) return b;
+          if (s != null && e != null && overlap(s, e, mins(b.start!), mins(b.end!))) {
+            return b;
+          }
         }
       }
     }
