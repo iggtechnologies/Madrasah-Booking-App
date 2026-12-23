@@ -1,0 +1,17 @@
+name: Keep Render Awake
+
+on:
+  schedule:
+    # Runs every 14 minutes to keep Render's free web service warm
+    # Note: Free on public repos; on private repos check your monthly Actions quota.
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render health endpoint
+        run: |
+          curl -fsS --max-time 60 https://meeting-room-booking-app-for-saifee.onrender.com/health
+          echo ""
