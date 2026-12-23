@@ -1,9 +1,11 @@
 name: Keep Supabase & Render Active
 
 on:
+  push:
+    branches: [main]
   schedule:
-    # Runs every 12 hours (UTC) so Supabase never hits the 7-day inactivity pause
-    - cron: '0 */12 * * *'
+    # Runs every 6 hours at :17 UTC to avoid :00 queue spikes and prevent Supabase 7-day pause
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 jobs:

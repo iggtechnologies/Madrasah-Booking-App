@@ -1,10 +1,11 @@
 name: Keep Render Awake
 
 on:
+  push:
+    branches: [main]
   schedule:
-    # Runs every 14 minutes to keep Render's free web service warm
-    # Note: Free on public repos; on private repos check your monthly Actions quota.
-    - cron: '*/14 * * * *'
+    # Staggered every ~14 minutes to avoid GitHub Actions :00/:15/:30/:45 queue spikes
+    - cron: '7,21,35,49 * * * *'
   workflow_dispatch:
 
 jobs:
