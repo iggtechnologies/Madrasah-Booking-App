@@ -28,6 +28,8 @@ class _AdminScreenState extends State<AdminScreen> {
   String _blockDate = '';
   int _blockDow = 1;
   String _blockRoom = 'all';
+  TimeOfDay? _blockStart;
+  TimeOfDay? _blockEnd;
   final _blockReason = TextEditingController();
 
   final _newDept = TextEditingController();
@@ -280,13 +282,17 @@ class _AdminScreenState extends State<AdminScreen> {
             if (blocks.isEmpty)
               const Text('No blocked days.', style: TextStyle(color: AppColors.muted, fontSize: 13))
             else
-              ...blocks.map((b) => Padding(
+              ...blocks.map((b) {
+                final timeLabel = (b.start != null && b.end != null)
+                    ? ' · ${fmtT(b.start!)} – ${fmtT(b.end!)}'
+                    : '';
+                return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(
-                            '${b.mode == 'weekday' ? 'Every ${dowLong[b.dow ?? 0]}' : fmtDate(b.date ?? '')} · ${widget.state.roomName(b.room)}${b.reason.isNotEmpty ? ' · ${b.reason}' : ''}',
+                            '${b.mode == 'weekday' ? 'Every ${dowLong[b.dow ?? 0]}' : fmtDate(b.date ?? '')} · ${widget.state.roomName(b.room)}$timeLabel${b.reason.isNotEmpty ? ' · ${b.reason}' : ''}',
                             style: const TextStyle(fontSize: 13),
                           ),
                         ),
@@ -296,7 +302,8 @@ class _AdminScreenState extends State<AdminScreen> {
                         ),
                       ],
                     ),
-                  )),
+                  );
+              }),
             const Divider(height: 20),
             Row(
               children: [
@@ -354,6 +361,53 @@ class _AdminScreenState extends State<AdminScreen> {
               onChanged: (v) => setState(() => _blockRoom = v ?? 'all'),
             ),
             const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () async {
+                      final p = await showTimePicker(
+                        context: context,
+                        initialTime: _blockStart ?? const TimeOfDay(hour: 9, minute: 0),
+                      );
+                      if (p != null) setState(() => _blockStart = p);
+                    },
+                    child: Text(
+                      _blockStart == null ? 'Start time (All day)' : 'From: ${_todToStr(_blockStart!)}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () async {
+                      final p = await showTimePicker(
+                        context: context,
+                        initialTime: _blockEnd ?? const TimeOfDay(hour: 10, minute: 0),
+                      );
+                      if (p != null) setState(() => _blockEnd = p);
+                    },
+                    child: Text(
+                      _blockEnd == null ? 'End time (All day)' : 'To: ${_todToStr(_blockEnd!)}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                if (_blockStart != null || _blockEnd != null) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Clear time (All day)',
+                    onPressed: () => setState(() {
+                      _blockStart = null;
+                      _blockEnd = null;
+                    }),
+                    icon: const Icon(Icons.close, size: 18),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 8),
             TextField(
               controller: _blockReason,
               decoration: const InputDecoration(labelText: 'Reason'),
@@ -364,18 +418,37 @@ class _AdminScreenState extends State<AdminScreen> {
                 if (_blockMode == 'date' && _blockDate.isEmpty) {
                   return _toast('Choose the date to block.');
                 }
+                if ((_blockStart != null && _blockEnd == null) ||
+                    (_blockStart == null && _blockEnd != null)) {
+                  return _toast('Select both start and end time, or clear both for all day.');
+                }
+                String? startStr;
+                String? endStr;
+                if (_blockStart != null && _blockEnd != null) {
+                  startStr = _todToStr(_blockStart!);
+                  endStr = _todToStr(_blockEnd!);
+                  if (mins(endStr) <= mins(startStr)) {
+                    return _toast('End time must be after start time.');
+                  }
+                }
                 await _save(
                   () => widget.state.api.addBlock(
                     mode: _blockMode,
                     date: _blockMode == 'date' ? _blockDate : null,
                     dow: _blockMode == 'weekday' ? _blockDow : null,
                     room: _blockRoom,
+                    start: startStr,
+                    end: endStr,
                     reason: _blockReason.text.trim(),
                   ),
                   'Day blocked',
                 );
                 _blockReason.clear();
-                setState(() => _blockDate = '');
+                setState(() {
+                  _blockDate = '';
+                  _blockStart = null;
+                  _blockEnd = null;
+                });
               },
               child: const Text('Block'),
             ),
