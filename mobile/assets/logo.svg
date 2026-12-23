@@ -1,4 +1,4 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2880 2880" role="img" aria-label="Madrasah Hamidiyah Marol logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2880 2880" role="img" aria-label="Madrasah Hamidiyah Marol logo">
 <defs><radialGradient id="mh-wood" cx="42%" cy="34%" r="75%"><stop offset="0" stop-color="#B4541A"/><stop offset=".55" stop-color="#8A3A10"/><stop offset="1" stop-color="#5E2408"/></radialGradient>
 <linearGradient id="mh-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="2880"><stop offset="0" stop-color="#F6D878"/><stop offset=".5" stop-color="#E3B043"/><stop offset="1" stop-color="#C48A1F"/></linearGradient></defs>
 <circle cx="1440" cy="1440" r="1436" fill="#4A1C06"/><circle cx="1440" cy="1440" r="1408" fill="url(#mh-wood)"/>
