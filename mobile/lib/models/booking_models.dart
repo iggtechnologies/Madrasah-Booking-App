@@ -187,6 +187,8 @@ class DayBlock {
   final String? date;
   final int? dow; // 0 = Sunday .. 6 = Saturday
   final String room; // room id or 'all'
+  final String? start;
+  final String? end;
   final String reason;
   final String by;
   final int at;
@@ -197,6 +199,8 @@ class DayBlock {
     this.date,
     this.dow,
     required this.room,
+    this.start,
+    this.end,
     required this.reason,
     required this.by,
     required this.at,
@@ -208,6 +212,8 @@ class DayBlock {
         date: j['date']?.toString(),
         dow: (j['dow'] as num?)?.toInt(),
         room: j['room']?.toString() ?? 'all',
+        start: j['start']?.toString(),
+        end: j['end']?.toString(),
         reason: j['reason']?.toString() ?? '',
         by: j['by']?.toString() ?? '',
         at: (j['at'] as num?)?.toInt() ?? 0,
