@@ -125,7 +125,9 @@ export function AdminView({
   return (
     <section>
       <div className="admin">
-        {/* Rooms */}
+        <div className="admin-cols">
+          <div className="admin-col">
+            {/* Rooms */}
         <div className="card">
           <h3>Rooms</h3>
           <p className="hint">
@@ -181,9 +183,10 @@ export function AdminView({
               Add room
             </button>
           </div>
-        </div>
+          </div>
 
-        {/* Time slots */}
+          <div className="admin-col">
+            {/* Time slots */}
         <div className="card">
           <h3>Time slots</h3>
           <p className="hint">These are the rows of the schedule. A request can cover several slots in a row.</p>
@@ -314,14 +317,16 @@ export function AdminView({
                 ))}
               </select>
             </label>
-            <label style={{ flex: '1 1 140px' }}>
-              Start time (optional)
-              <input type="time" value={blockStart} onChange={(e) => setBlockStart(e.target.value)} />
-            </label>
-            <label style={{ flex: '1 1 140px' }}>
-              End time (optional)
-              <input type="time" value={blockEnd} onChange={(e) => setBlockEnd(e.target.value)} />
-            </label>
+            <div style={{ display: 'flex', gap: 8, width: '100%' }}>
+              <label style={{ flex: '1 1 0' }}>
+                Start time (optional)
+                <input type="time" value={blockStart} onChange={(e) => setBlockStart(e.target.value)} />
+              </label>
+              <label style={{ flex: '1 1 0' }}>
+                End time (optional)
+                <input type="time" value={blockEnd} onChange={(e) => setBlockEnd(e.target.value)} />
+              </label>
+            </div>
             <label style={{ flex: '1 1 100%' }}>
               Reason
               <input
@@ -362,9 +367,11 @@ export function AdminView({
             </button>
           </div>
         </div>
+        </div>
+        </div>
 
         {/* Departments */}
-        <div className="card">
+        <div className="card wide">
           <h3>Departments</h3>
           <p className="hint">
             Departments come from the access list. The person with the role "head" gives the second approval. If a department has no head, an admin gives both approvals.
