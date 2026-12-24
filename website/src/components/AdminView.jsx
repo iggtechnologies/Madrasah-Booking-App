@@ -314,15 +314,15 @@ export function AdminView({
                 ))}
               </select>
             </label>
-            <label>
+            <label style={{ flex: '1 1 140px' }}>
               Start time (optional)
               <input type="time" value={blockStart} onChange={(e) => setBlockStart(e.target.value)} />
             </label>
-            <label>
+            <label style={{ flex: '1 1 140px' }}>
               End time (optional)
               <input type="time" value={blockEnd} onChange={(e) => setBlockEnd(e.target.value)} />
             </label>
-            <label className="grow">
+            <label style={{ flex: '1 1 100%' }}>
               Reason
               <input
                 type="text"
