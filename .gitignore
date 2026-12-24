@@ -7,6 +7,10 @@ backend/node_modules/
 backend/data/
 backend/.env
 
+# React website
+website/node_modules/
+website/dist/
+
 # Flutter / Dart
 mobile/.dart_tool/
 mobile/.flutter-plugins
