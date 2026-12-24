@@ -176,3 +176,16 @@ export function buildRosterTemplateCsv(roster) {
   const q = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
   return 'its,name,department,role\r\n' + list.map((r) => [r.id, q(r.name), q(r.dept), r.role || 'coordinator'].join(',')).join('\r\n') + '\r\n';
 }
+
+export function buildBookingsExportCsv(entries, csvItems, roomName, nameOf) {
+  const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const rows = [['date', 'start', 'end', 'room', 'type', 'status', 'title', 'department', 'people', 'requested_by']];
+  const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date) || mins(a.start) - mins(b.start));
+  for (const e of sorted) {
+    rows.push([e.date, e.start, e.end, roomName(e.room), e.kind, e.status, e.reason || e.title, e.dept, e.people, nameOf(e.by)]);
+  }
+  for (const i of csvItems) {
+    rows.push([i.date, i.start, i.end, roomName(i.room), i.kind, 'schedule', i.title, i.dept, i.people, '']);
+  }
+  return rows.map((r) => r.map(q).join(',')).join('\r\n');
+}
