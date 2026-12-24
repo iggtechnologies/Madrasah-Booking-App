@@ -183,7 +183,8 @@ export function AdminView({
               Add room
             </button>
           </div>
-          </div>
+        </div>
+        </div>
 
           <div className="admin-col">
             {/* Time slots */}
